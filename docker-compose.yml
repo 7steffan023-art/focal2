@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: focalboard
+      POSTGRES_USER: focalboard
+      POSTGRES_PASSWORD: focalboard
+    volumes:
+      - focalboard_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  focalboard:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_DRIVER=postgres
+      - DB_DATASOURCE=postgres://focalboard:focalboard@db:5432/focalboard?sslmode=disable
+    depends_on:
+      - db
+    volumes:
+      - focalboard_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  focalboard_pgdata:
+  focalboard_data:
